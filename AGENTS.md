@@ -15,15 +15,22 @@
 ├── scripts/                # 构建与启动脚本
 │   ├── build.sh            # 构建脚本
 │   ├── dev.sh              # 开发环境启动脚本
+│   ├── deploy.sh           # Lightsail 部署脚本
 │   ├── prepare.sh          # 预处理脚本
 │   └── start.sh            # 生产环境启动脚本
 ├── src/
 │   ├── app/                # 页面路由与布局
+│   │   ├── api/            # API 路由
+│   │   │   ├── stats/      # 统计接口
+│   │   │   └── categories/ # 分类接口
+│   ├── bot/                # Telegram Bot 核心
+│   │   ├── index.ts        # Bot 入口与指令处理
+│   │   └── database.ts     # SQLite 数据库 + FTS5 全文搜索
 │   ├── components/ui/      # Shadcn UI 组件库
 │   ├── hooks/              # 自定义 Hooks
 │   ├── lib/                # 工具库
 │   │   └── utils.ts        # 通用工具函数 (cn)
-│   └── server.ts           # 自定义服务端入口
+│   └── server.ts           # 自定义服务端入口 (Next.js + Bot)
 ├── next.config.ts          # Next.js 配置
 ├── package.json            # 项目依赖管理
 └── tsconfig.json           # TypeScript 配置
@@ -63,3 +70,29 @@
 
 - 模板默认预装核心组件库 `shadcn/ui`，位于`src/components/ui/`目录下
 - Next.js 项目**必须默认**采用 shadcn/ui 组件、风格和规范，**除非用户指定用其他的组件和规范。**
+
+## Telegram Bot
+
+### 功能概述
+- 资源搜索：`/search 关键词` 或直接发送关键词
+- 资源提交：`/submit` 交互式流程（标题 → 描述 → 链接 → 分类 → 标签）
+- 分类浏览：`/categories` 查看所有分类
+- 管理员审核：`/pending`、`/approve <id>`、`/reject <id>`、`/delete <id>`
+- 统计信息：`/stats`
+
+### 环境变量
+| 变量名 | 说明 |
+|--------|------|
+| `TELEGRAM_BOT_TOKEN` | Bot Token（从 @BotFather 获取） |
+| `ADMIN_TELEGRAM_IDS` | 管理员 Telegram ID，逗号分隔 |
+
+### 数据库
+- 使用 SQLite + FTS5 全文搜索
+- 数据文件：开发环境 `data/tg-index.db`，生产环境 `/tmp/tg-index.db`
+- 支持资源、分类、标签、用户管理
+
+### 部署到 Lightsail
+```bash
+# 在服务器上运行
+TELEGRAM_BOT_TOKEN=xxx ADMIN_TELEGRAM_IDS=xxx sudo bash scripts/deploy.sh
+```

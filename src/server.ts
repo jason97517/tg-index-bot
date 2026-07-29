@@ -1,6 +1,7 @@
 import { createServer } from 'http';
 import { parse } from 'url';
 import next from 'next';
+import { createBot } from './bot';
 
 const dev = process.env.COZE_PROJECT_ENV !== 'PROD';
 const hostname = process.env.HOSTNAME || 'localhost';
@@ -11,6 +12,23 @@ const app = next({ dev, hostname, port });
 const handle = app.getRequestHandler();
 
 app.prepare().then(() => {
+  // Start Telegram Bot
+  const botToken = process.env.TELEGRAM_BOT_TOKEN;
+  if (botToken) {
+    try {
+      const bot = createBot();
+      bot.start({
+        onStart: (info) => {
+          console.log(`✅ Telegram Bot started as @${info.username}`);
+        },
+      });
+    } catch (error) {
+      console.error('Failed to start Telegram Bot:', error);
+    }
+  } else {
+    console.log('⚠️ TELEGRAM_BOT_TOKEN not set, Bot will not start');
+  }
+
   const server = createServer(async (req, res) => {
     try {
       const parsedUrl = parse(req.url!, true);
